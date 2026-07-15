@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Error{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <h2>No se pudo completar la acción</h2>
+  <p>{{ mensaje }}</p>
+  <a class="boton boton-secundario" href="/incidencias">Volver al listado</a>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Incidencias{% endblock %} · Jardín del Sol</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+{% if usuario is defined and usuario %}
+<header class="cabecera">
+  <h1 class="marca">Jardín <span class="sol">del Sol</span> · Incidencias</h1>
+  <nav>
+    <span class="rol">{{ usuario.rol }}</span>
+    <a href="/incidencias" style="color:inherit">Incidencias</a>
+    {% if usuario.rol != Rol.ADMIN %}<a href="/incidencias/nueva" style="color:inherit">Reportar</a>{% endif %}
+    <form method="post" action="/logout" style="margin:0">
+      <button type="submit">Salir</button>
+    </form>
+  </nav>
+</header>
+{% endif %}
+<main>
+{% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

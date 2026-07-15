@@ -1,0 +1,98 @@
+{# Fragmento HTMX: todo lo que cambia tras una acción #}
+<div id="panel-incidencia">
+  <div class="tarjeta">
+    <p style="margin:0 0 0.3rem">
+      <span class="estado estado-{{ inc.estado.value }}">{{ etiquetas[inc.estado] }}</span>
+      <span style="color:var(--tinta-2);font-size:0.85rem"> · {{ inc.categoria.value.title() }}</span>
+    </p>
+    <h2 style="margin:0.2rem 0">{{ inc.titulo }}</h2>
+    <p>{{ inc.descripcion }}</p>
+
+    {# Raíl del expediente: recorrido nominal de la incidencia #}
+    {% set recorrido = ["NUEVA", "VALIDADA", "ESCALADA", "EN_GESTION", "RESUELTA", "CERRADA"] %}
+    {% set pos = recorrido.index(inc.estado.value) if inc.estado.value in recorrido else -1 %}
+    <ol class="rail">
+      {% for paso in recorrido %}
+      <li class="{% if pos > loop.index0 %}hecho{% elif pos == loop.index0 %}actual{% endif %}">
+        <span>{{ etiquetas[paso] if paso in etiquetas else paso }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+
+    {% if acciones %}
+    <form hx-post="/incidencias/{{ inc.id }}/transicion" hx-target="#panel-incidencia" hx-swap="outerHTML"
+          method="post" action="/incidencias/{{ inc.id }}/transicion" class="acciones-form">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf }}">
+      <label for="comentario-transicion">Comentario (visible para el vecino)</label>
+      <input id="comentario-transicion" type="text" name="comentario" maxlength="500"
+             placeholder="Opcional: motivo, proveedor asignado, plazo estimado…">
+      <div class="acciones-estado" style="margin-top:0.7rem">
+        {% for destino, etiqueta in acciones %}
+        <button class="boton{% if destino.value in ('RECHAZADA','REABIERTA') %} boton-secundario{% endif %}"
+                type="submit" name="nuevo_estado" value="{{ destino.value }}">{{ etiqueta }}</button>
+        {% endfor %}
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <h3>Adjuntos</h3>
+    {% if not inc.adjuntos %}<p class="vacio">Sin adjuntos todavía.</p>{% endif %}
+    {% for adj in inc.adjuntos %}
+      <a class="adjunto-pill {% if adj.tipo.value == 'FACTURA' %}factura{% endif %}"
+         href="/incidencias/{{ inc.id }}/adjuntos/{{ adj.id }}">
+        {{ "Factura" if adj.tipo.value == "FACTURA" else "Foto" }} · {{ adj.nombre_original }}
+        ({{ (adj.tamano_bytes / 1024) | round(0) | int }} KB)</a>
+    {% endfor %}
+    {% if puede_foto or puede_factura %}
+    <form hx-post="/incidencias/{{ inc.id }}/adjuntos" hx-target="#panel-incidencia" hx-swap="outerHTML"
+          hx-encoding="multipart/form-data"
+          method="post" action="/incidencias/{{ inc.id }}/adjuntos" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf }}">
+      <label for="archivo">Añadir archivo (máx. 5 MB)</label>
+      <input id="archivo" type="file" name="archivo" required
+             accept="{% if puede_factura %}application/pdf,{% endif %}image/jpeg,image/png,image/webp">
+      <select name="tipo" aria-label="Tipo de adjunto">
+        {% if puede_foto %}<option value="FOTO">Foto</option>{% endif %}
+        {% if puede_factura %}<option value="FACTURA">Factura</option>{% endif %}
+      </select>
+      <button class="boton boton-secundario" type="submit">Subir</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <h3>Seguimiento</h3>
+    <ul class="linea-tiempo">
+      {% for c in inc.comentarios %}
+      <li class="comentario-rol-{{ c.autor_rol.value }}">
+        <strong>{{ c.autor_nombre }}</strong>
+        <span class="cuando">({{ c.autor_rol.value.title() }} · {{ c.timestamp.strftime("%d/%m/%Y %H:%M") }})</span><br>
+        {{ c.texto }}
+      </li>
+      {% endfor %}
+      {% if not inc.comentarios %}<li class="vacio" style="border:none;padding-left:0">Sin comentarios.</li>{% endif %}
+    </ul>
+    <form hx-post="/incidencias/{{ inc.id }}/comentarios" hx-target="#panel-incidencia" hx-swap="outerHTML"
+          method="post" action="/incidencias/{{ inc.id }}/comentarios">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf }}">
+      <label for="texto-comentario">Añadir comentario</label>
+      <textarea id="texto-comentario" name="texto" maxlength="2000" required></textarea>
+      <button class="boton boton-secundario" type="submit">Comentar</button>
+    </form>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Historial de estados</h3>
+    <ul class="linea-tiempo">
+      {% for h in inc.historial | reverse %}
+      <li>
+        {{ etiquetas[h.a] }}{% if h.de %} <span class="cuando">(desde {{ etiquetas[h.de] }})</span>{% endif %}
+        <span class="cuando">· {{ h.timestamp.strftime("%d/%m/%Y %H:%M") }}</span>
+        {% if h.comentario %}<br><em>{{ h.comentario }}</em>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

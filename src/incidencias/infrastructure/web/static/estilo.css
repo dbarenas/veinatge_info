@@ -1,0 +1,122 @@
+/* Jardín del Sol — sistema de incidencias
+   Paleta: pino profundo + sol de tarde sobre papel cálido.
+   Sin fuentes externas (CSP 'self'). */
+:root {
+  --papel: #f7f6f1;
+  --tarjeta: #ffffff;
+  --pino: #1c3a2e;
+  --pino-suave: #35594a;
+  --salvia: #8aa595;
+  --sol: #dd9a1c;
+  --sol-suave: #f6e7c6;
+  --tinta: #24312b;
+  --tinta-2: #5b6a62;
+  --linea: #dcdcd2;
+  --peligro: #a33a2a;
+  --ok: #2c6e49;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+}
+h1, h2, h3, .marca { font-family: Georgia, "Times New Roman", serif; color: var(--pino); }
+a { color: var(--pino-suave); }
+
+/* Cabecera */
+.cabecera {
+  background: var(--pino); color: #f2efe6; padding: 0.7rem 1.2rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.cabecera .marca { color: #f2efe6; font-size: 1.15rem; margin: 0; letter-spacing: 0.02em; }
+.cabecera .marca .sol { color: var(--sol); }
+.cabecera nav { margin-left: auto; display: flex; align-items: center; gap: 0.8rem; }
+.cabecera .rol {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+  background: rgba(246, 231, 198, 0.16); border: 1px solid rgba(246, 231, 198, 0.4);
+  padding: 0.15rem 0.55rem; border-radius: 999px;
+}
+.cabecera button { background: none; border: 1px solid rgba(255,255,255,0.35); color: inherit;
+  padding: 0.3rem 0.8rem; border-radius: 6px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.cabecera button:hover { border-color: var(--sol); color: var(--sol); }
+
+main { max-width: 880px; margin: 1.6rem auto 4rem; padding: 0 1rem; }
+
+/* Tarjetas y listas */
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 1.1rem 1.3rem; margin-bottom: 0.9rem; }
+.fila-lista { display: flex; gap: 1rem; align-items: baseline; text-decoration: none; color: inherit; }
+.fila-lista:hover { border-color: var(--salvia); }
+.fila-lista .titulo { font-weight: 600; color: var(--pino); }
+.fila-lista .meta { color: var(--tinta-2); font-size: 0.85rem; margin-left: auto; white-space: nowrap; }
+
+/* Estados */
+.estado { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em;
+  padding: 0.18rem 0.6rem; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.estado-NUEVA      { color: var(--pino-suave); border-color: var(--salvia); background: #eef3ef; }
+.estado-VALIDADA   { color: var(--pino); border-color: var(--pino-suave); background: #e3ece6; }
+.estado-RECHAZADA  { color: var(--peligro); border-color: var(--peligro); background: #f7e9e6; }
+.estado-ESCALADA   { color: #7a5410; border-color: var(--sol); background: var(--sol-suave); }
+.estado-EN_GESTION { color: #7a5410; border-color: var(--sol); background: #fdf3dd; }
+.estado-RESUELTA   { color: var(--ok); border-color: var(--ok); background: #e6f2ea; }
+.estado-REABIERTA  { color: var(--peligro); border-color: var(--peligro); background: #fbeeec; }
+.estado-CERRADA    { color: var(--tinta-2); border-color: var(--linea); background: #f0f0ea; }
+
+/* Firma visual: raíl de expediente (recorrido de la incidencia) */
+.rail { display: flex; gap: 0; margin: 1rem 0 1.4rem; padding: 0; list-style: none;
+  border-top: 2px solid var(--linea); }
+.rail li { flex: 1; padding-top: 0.55rem; position: relative;
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
+.rail li::before { content: ""; position: absolute; top: -6px; left: 0;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--linea); }
+.rail li.hecho { color: var(--pino); }
+.rail li.hecho::before { background: var(--pino-suave); }
+.rail li.actual { color: var(--sol); font-weight: 700; }
+.rail li.actual::before { background: var(--sol); box-shadow: 0 0 0 4px var(--sol-suave); }
+
+/* Formularios */
+label { display: block; font-size: 0.85rem; color: var(--tinta-2); margin: 0.7rem 0 0.2rem; }
+input[type=text], input[type=email], input[type=password], textarea, select {
+  width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--linea); border-radius: 7px;
+  font: inherit; background: #fff; color: var(--tinta);
+}
+input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--sol); outline-offset: 1px;
+}
+textarea { min-height: 6rem; resize: vertical; }
+.boton { display: inline-block; background: var(--pino); color: #f5f2e8; border: none;
+  padding: 0.55rem 1.2rem; border-radius: 7px; font: inherit; cursor: pointer; margin-top: 0.8rem; }
+.boton:hover { background: var(--pino-suave); }
+.boton-secundario { background: transparent; color: var(--pino); border: 1px solid var(--pino-suave); }
+.boton-secundario:hover { background: #eef3ef; }
+.acciones-estado { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.acciones-estado .boton { margin-top: 0; }
+
+/* Historial / comentarios */
+.linea-tiempo { list-style: none; padding: 0; margin: 0.4rem 0; }
+.linea-tiempo li { border-left: 3px solid var(--salvia); padding: 0.3rem 0 0.3rem 0.9rem;
+  margin-bottom: 0.55rem; }
+.linea-tiempo .cuando { color: var(--tinta-2); font-size: 0.78rem; }
+.comentario-rol-ADMIN { border-left-color: var(--sol); }
+.comentario-rol-PRESIDENTE { border-left-color: var(--pino-suave); }
+
+.aviso-error { background: #f7e9e6; border: 1px solid var(--peligro); color: var(--peligro);
+  padding: 0.6rem 0.9rem; border-radius: 7px; margin-bottom: 1rem; }
+.vacio { color: var(--tinta-2); font-style: italic; }
+.adjunto-pill { display: inline-block; background: #eef3ef; border: 1px solid var(--linea);
+  border-radius: 999px; padding: 0.2rem 0.7rem; margin: 0.15rem 0.3rem 0.15rem 0;
+  font-size: 0.82rem; text-decoration: none; }
+.factura { background: var(--sol-suave); border-color: var(--sol); }
+
+/* Login */
+.login-caja { max-width: 380px; margin: 8vh auto; }
+.login-caja h1 { text-align: center; }
+.login-caja .sol { color: var(--sol); }
+
+@media (max-width: 640px) {
+  .rail li span { display: none; } /* solo puntos en móvil */
+  .fila-lista { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
