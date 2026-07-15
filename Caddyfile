@@ -1,0 +1,6 @@
+# Sustituir por tu dominio. TLS automático con Let's Encrypt.
+incidencias.ejemplo.es {
+    reverse_proxy web:8000
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    request_body { max_size 6MB }
+}

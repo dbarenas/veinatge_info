@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Incidencias{% endblock %}
+{% block contenido %}
+<h2>
+  {% if usuario.rol == Rol.VECINO %}Mis incidencias
+  {% elif usuario.rol == Rol.PRESIDENTE %}Incidencias de la comunidad
+  {% else %}Incidencias escaladas a administración{% endif %}
+</h2>
+{% if usuario.rol != Rol.ADMIN %}
+<p><a class="boton" href="/incidencias/nueva">Reportar incidencia</a></p>
+{% endif %}
+{% if not items %}
+<p class="vacio">Todavía no hay incidencias que mostrar. Cuando haya novedades aparecerán aquí.</p>
+{% endif %}
+{% for inc in items %}
+<div class="tarjeta">
+  <a class="fila-lista" href="/incidencias/{{ inc.id }}">
+    <span class="estado estado-{{ inc.estado.value }}">{{ etiquetas[inc.estado] }}</span>
+    <span class="titulo">{{ inc.titulo }}</span>
+    <span class="meta">{{ inc.categoria.value.title() }} · {{ inc.updated_at.strftime("%d/%m/%Y") }}</span>
+  </a>
+</div>
+{% endfor %}
+{% endblock %}

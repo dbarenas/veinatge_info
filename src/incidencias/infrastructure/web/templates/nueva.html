@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar incidencia{% endblock %}
+{% block contenido %}
+<h2>Reportar incidencia</h2>
+<div class="tarjeta">
+  <form method="post" action="/incidencias">
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf }}">
+    <label for="titulo">Título</label>
+    <input id="titulo" type="text" name="titulo" maxlength="200" required
+           placeholder="Ej.: Fuga de agua en la jardinera del bloque 3">
+    <label for="categoria">Categoría</label>
+    <select id="categoria" name="categoria" required>
+      {% for cat in categorias %}<option value="{{ cat.value }}">{{ cat.value.title() }}</option>{% endfor %}
+    </select>
+    <label for="descripcion">Descripción</label>
+    <textarea id="descripcion" name="descripcion" maxlength="5000" required
+              placeholder="Qué ocurre, dónde y desde cuándo"></textarea>
+    <button class="boton" type="submit">Enviar incidencia</button>
+  </form>
+</div>
+{% endblock %}
